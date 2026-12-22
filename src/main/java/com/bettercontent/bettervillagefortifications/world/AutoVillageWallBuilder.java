@@ -19,6 +19,7 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -74,7 +75,7 @@ public class AutoVillageWallBuilder {
             return;
         }
 
-        enqueueVillageStarts(level, event.getChunk().getPos(), "chunk_load");
+        enqueueVillageStarts(level, event.getChunk(), "chunk_load");
     }
 
     @SubscribeEvent
@@ -348,20 +349,34 @@ public class AutoVillageWallBuilder {
                 ChunkPos.rangeClosed(
                                 new ChunkPos(playerChunk.x - PLAYER_SCAN_CHUNK_RADIUS, playerChunk.z - PLAYER_SCAN_CHUNK_RADIUS),
                                 new ChunkPos(playerChunk.x + PLAYER_SCAN_CHUNK_RADIUS, playerChunk.z + PLAYER_SCAN_CHUNK_RADIUS))
-                        .filter(chunk -> level.getChunkSource().hasChunk(chunk.x, chunk.z))
-                        .forEach(chunk -> enqueueVillageStarts(level, chunk, "player_scan"));
+                        .forEach(pos -> {
+                            ChunkAccess chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+                            if (chunk != null) {
+                                enqueueVillageStarts(level, chunk, "player_scan");
+                            }
+                        });
             });
         }
     }
 
-    private void enqueueVillageStarts(ServerLevel level, ChunkPos chunk, String source) {
-        ProcessedVillages processed = ProcessedVillages.get(level);
+    private void enqueueVillageStarts(ServerLevel level, ChunkAccess chunk, String source) {
+        // startsForStructure(pos, ...) re-requests even resident chunks, creating temporary
+        // tickets across the entire scan. Resolve only actual village references, including
+        // starts in neighboring chunks, with the same vanilla resolver.
+        var references = chunk.getAllReferences();
+        if (references.isEmpty()) return;
         Registry<Structure> structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        List<StructureStart> starts = new ArrayList<>();
+        references.forEach((structure, positions) -> {
+            if (isVillageStructure(structures, structure)) {
+                level.structureManager().fillStartsForStructure(structure, positions, starts::add);
+            }
+        });
+        if (starts.isEmpty()) return;
+        ProcessedVillages processed = ProcessedVillages.get(level);
         Map<CellKey, PendingBuild> levelPending = pending.computeIfAbsent(level.dimension(), ignored -> new HashMap<>());
 
-        level.structureManager()
-                .startsForStructure(chunk, structure -> isVillageStructure(structures, structure))
-                .stream()
+        starts.stream()
                 .filter(StructureStart::isValid)
                 .forEach(start -> {
                     BlockPos origin = start.getBoundingBox().getCenter();
