@@ -87,7 +87,7 @@ tasks.named('processResources', ProcessResources).configure { task ->
             forge_version       : '47.4.13',
             mod_version        : project.version,
             mod_id             : 'better_village_fortifications',
-            mod_name           : 'Better Village Fortifications'
+            mod_name           : 'Village Walls & Gates'
     ]
     inputs.properties replaceProperties
 
