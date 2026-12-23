@@ -1,4 +1,4 @@
-# Better Village Fortifications — playtest qualification inventory
+# Village Walls & Gates — playtest qualification inventory
 
 **Status: source assessment and test authoring only; no tests, native GameTests, builds, pack runs or client sessions were executed for this document.** This checkout is not evidence that its edited source is in the staged build-69 candidate; compare the candidate's immutable jar/hash with the intended source revision before using any results as release evidence. Build-69 is a reference, not permission to run it. The friends' Lineage world has not begun.
 
