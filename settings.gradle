@@ -12,4 +12,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'better-village-fortifications'
+rootProject.name = 'village-walls-and-gates'

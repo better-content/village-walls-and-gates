@@ -6,10 +6,10 @@ plugins {
     id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
-group = 'com.bettercontent'
+group = 'com.goodcontent'
 version = '1.0.0'
 base {
-    archivesName = 'better-village-fortifications'
+    archivesName = 'village-walls-and-gates'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -23,7 +23,7 @@ minecraft {
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             mods {
-                better_village_fortifications {
+                village_walls {
                     source sourceSets.main
                 }
             }
@@ -33,7 +33,7 @@ minecraft {
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             mods {
-                better_village_fortifications {
+                village_walls {
                     source sourceSets.main
                 }
             }
@@ -42,18 +42,18 @@ minecraft {
             workingDirectory project.file('run-gametest')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'better_village_fortifications,minecraft'
+            property 'forge.enabledGameTestNamespaces', 'village_walls,minecraft'
             mods {
-                better_village_fortifications {
+                village_walls {
                     source sourceSets.main
                 }
             }
         }
         data {
             workingDirectory project.file('run')
-            args '--mod', 'better_village_fortifications', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+            args '--mod', 'village_walls', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
             mods {
-                better_village_fortifications {
+                village_walls {
                     source sourceSets.main
                 }
             }
@@ -86,7 +86,7 @@ tasks.named('processResources', ProcessResources).configure { task ->
             minecraft_version   : '1.20.1',
             forge_version       : '47.4.13',
             mod_version        : project.version,
-            mod_id             : 'better_village_fortifications',
+            mod_id             : 'village_walls',
             mod_name           : 'Village Walls & Gates'
     ]
     inputs.properties replaceProperties
@@ -100,11 +100,11 @@ tasks.named('jar', Jar).configure {
     manifest {
         attributes([
                 'Specification-Title'     : 'Village Walls',
-                'Specification-Vendor'    : 'better_village_fortifications',
+                'Specification-Vendor'    : 'village_walls',
                 'Specification-Version'   : '1',
                 'Implementation-Title'    : project.name,
                 'Implementation-Version'  : project.version,
-                'Implementation-Vendor'   : 'better_village_fortifications',
+                'Implementation-Vendor'   : 'village_walls',
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
@@ -152,7 +152,7 @@ tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification).config
         rule {
             element = 'CLASS'
             includes = [
-                    'com.bettercontent.bettervillagefortifications.logic.*'
+                    'com.goodcontent.villagewalls.logic.*'
             ]
             limit {
                 counter = 'LINE'
@@ -163,8 +163,8 @@ tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification).config
         rule {
             element = 'CLASS'
             includes = [
-                    'com.bettercontent.bettervillagefortifications.config.WallStyleRegistry',
-                    'com.bettercontent.bettervillagefortifications.config.WallStyle'
+                    'com.goodcontent.villagewalls.config.WallStyleRegistry',
+                    'com.goodcontent.villagewalls.config.WallStyle'
             ]
             limit {
                 counter = 'LINE'
